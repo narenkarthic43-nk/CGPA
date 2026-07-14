@@ -19,16 +19,16 @@ const DEFAULT_SYLLABUS = [
   { name: 'C Programming Lab', credits: 1 },
   { name: 'EPD', credits: 3 },
   { name: 'Professional English -II', credits: 3 },
-  { name: 'Tamil -', credits: 1 }
+  { name: 'Tamil & Technology', credits: 1 }
 ];
 
 const SYLLABUS_PRESETS = {
   sem1: [
     { name: 'Matrices and Calculus', credits: 4 },
-    { name: 'Engineering Physics', credits: 3 },
+    { name: 'Engineering Graphics', credits: 3 },
     { name: 'Engineering Chemistry', credits: 3 },
     { name: 'Problem Solving and Python Programming', credits: 3 },
-    { name: 'Physics and Chemistry Lab', credits: 1 },
+    { name: ' Chemistry Lab', credits: 1 },
     { name: 'Python Programming Lab', credits: 1 },
     { name: 'Professional English - I', credits: 3 },
     { name: 'Heritage of Tamils', credits: 1 }
@@ -48,7 +48,8 @@ const SYLLABUS_PRESETS = {
 };
 
 let state = {
-  semesters: []
+  semesters: [],
+  previousSems: []
 };
 
 let currentConfirmAction = null;
@@ -108,7 +109,8 @@ function getInitialDefaultState() {
         subjectCount: SYLLABUS_PRESETS.sem3.length,
         courses: sem3Courses
       }
-    ]
+    ],
+    previousSems: []
   };
 }
 
@@ -131,6 +133,9 @@ function migrateState(savedState) {
         }
       }
     });
+    if (!Array.isArray(savedState.previousSems)) {
+      savedState.previousSems = [];
+    }
     return savedState;
   }
 
@@ -144,7 +149,8 @@ function migrateState(savedState) {
           subjectCount: savedState.subjectCount || savedState.courses.length,
           courses: savedState.courses
         }
-      ]
+      ],
+      previousSems: []
     };
   }
 
@@ -168,6 +174,7 @@ function init() {
   }
 
   setupEventListeners();
+  renderPreviousSemsInputs();
   renderSemesters();
   hideResults();
 }
@@ -225,6 +232,54 @@ function setupEventListeners() {
     addSemBtn.addEventListener('click', addSemester);
   }
 
+  const prevSemSelect = document.getElementById('prev-sem-count-select');
+  if (prevSemSelect) {
+    prevSemSelect.addEventListener('change', (e) => {
+      const val = parseInt(e.target.value, 10);
+      if (isNaN(val)) return;
+
+      const currentLength = state.previousSems ? state.previousSems.length : 0;
+      if (!state.previousSems) state.previousSems = [];
+
+      if (val > currentLength) {
+        for (let i = currentLength; i < val; i++) {
+          state.previousSems.push('');
+        }
+      } else if (val < currentLength) {
+        state.previousSems.splice(val);
+      }
+
+      saveState();
+      renderPreviousSemsInputs();
+      hideResults();
+    });
+  }
+
+  // Quick SGPA calculate button inside the quick input card
+  const quickCalcBtn = document.getElementById('quick-calc-sgpa-btn');
+  if (quickCalcBtn) {
+    quickCalcBtn.addEventListener('click', () => {
+      let sum = 0;
+      let count = 0;
+      if (state.previousSems && Array.isArray(state.previousSems)) {
+        state.previousSems.forEach(val => {
+          const parsed = parseFloat(val);
+          if (!isNaN(parsed) && parsed >= 0 && parsed <= 10) {
+            sum += parsed;
+            count++;
+          }
+        });
+      }
+      const result = count > 0 ? (sum / count) : 0;
+      const resultBox = document.getElementById('quick-sgpa-result-box');
+      const resultVal = document.getElementById('quick-sgpa-result-value');
+      if (resultBox && resultVal) {
+        resultVal.textContent = result.toFixed(2);
+        resultBox.style.display = 'flex';
+      }
+    });
+  }
+
   // Custom modal event listeners
   const cancelBtn = document.getElementById('modal-cancel-btn');
   if (cancelBtn) {
@@ -239,6 +294,82 @@ function setupEventListeners() {
       }
       hideConfirmModal();
     });
+  }
+}
+
+// Safely render inputs for past semesters SGPAs
+function renderPreviousSemsInputs() {
+  const container = document.getElementById('prev-sems-inputs-container');
+  const countSelect = document.getElementById('prev-sem-count-select');
+  if (!container || !countSelect) return;
+
+  const count = state.previousSems ? state.previousSems.length : 0;
+  countSelect.value = count;
+
+  // Show or hide the calculate button row
+  const actionRow = document.getElementById('quick-sgpa-action-row');
+  const resultBox = document.getElementById('quick-sgpa-result-box');
+  if (actionRow) {
+    actionRow.style.display = count > 0 ? 'flex' : 'none';
+  }
+  if (resultBox) {
+    resultBox.style.display = 'none'; // hide result on re-render
+  }
+
+  container.replaceChildren();
+
+  const romanMap = ['I', 'II', 'III', 'IV', 'V', 'VI', 'VII', 'VIII'];
+
+  for (let i = 0; i < count; i++) {
+    const wrapper = document.createElement('div');
+    wrapper.style.display = 'flex';
+    wrapper.style.flexDirection = 'column';
+    wrapper.style.gap = '0.25rem';
+
+    const label = document.createElement('label');
+    label.style.fontSize = '0.75rem';
+    label.style.color = 'var(--text-secondary)';
+    label.style.fontWeight = '600';
+    label.textContent = `Sem ${romanMap[i] || (i + 1)} SGPA:`;
+
+    const input = document.createElement('input');
+    input.type = 'number';
+    input.step = '0.01';
+    input.min = '0';
+    input.max = '10';
+    input.className = 'input-text';
+    input.placeholder = 'e.g. 8.50';
+    input.value = state.previousSems[i] || '';
+    input.style.padding = '0.4rem 0.5rem';
+    input.style.fontSize = '0.9rem';
+
+    input.addEventListener('change', (e) => {
+      let val = parseFloat(e.target.value);
+      if (isNaN(val) || val < 0) {
+        val = '';
+      } else if (val > 10) {
+        val = 10;
+        e.target.value = 10;
+      }
+      state.previousSems[i] = val === '' ? '' : val.toFixed(2);
+      saveState();
+      hideResults();
+    });
+
+    input.addEventListener('input', (e) => {
+      let val = parseFloat(e.target.value);
+      if (!isNaN(val) && val >= 0 && val <= 10) {
+        state.previousSems[i] = val.toString();
+        saveState();
+      } else if (e.target.value === '') {
+        state.previousSems[i] = '';
+        saveState();
+      }
+    });
+
+    wrapper.appendChild(label);
+    wrapper.appendChild(input);
+    container.appendChild(wrapper);
   }
 }
 
@@ -305,7 +436,6 @@ function loadSyllabusPreset(semesterId, presetType) {
     sem6: 'Semester VI',
     sem7: 'Semester VII',
     sem8: 'Semester VIII',
-    custom: 'Custom Semester'
   };
   semester.name = romanMap[presetType] || 'Custom Semester';
 
@@ -394,6 +524,70 @@ function calculateSemesterGPA(semester) {
   };
 }
 
+// Dynamic badge real-time updater across all semesters
+function updateHeaderBadges() {
+  state.semesters.forEach((sem, semIndex) => {
+    const card = document.getElementById(`sem-card-${sem.id}`);
+    if (!card) return;
+
+    const gpaBadge = card.querySelector('.sem-stat-gpa');
+    const creditsBadge = card.querySelector('.sem-stat-credits');
+
+    const semGpaInfo = calculateSemesterGPA(sem);
+
+    if (gpaBadge) {
+      gpaBadge.textContent = semGpaInfo.hasGrades ? `SGPA: ${semGpaInfo.gpa.toFixed(2)}` : 'SGPA: --';
+    }
+
+    let semTotalCredits = 0;
+    sem.courses.forEach(c => {
+      if (c.credits !== '') semTotalCredits += parseFloat(c.credits);
+    });
+    if (creditsBadge) {
+      creditsBadge.textContent = `${semTotalCredits} Credits`;
+    }
+  });
+
+  // Live update the SGPA gauge — runs on every grade/credit change
+  let liveSgpaSum = 0;
+  let liveSgpaCount = 0;
+
+  state.semesters.forEach(sem => {
+    const info = calculateSemesterGPA(sem);
+    if (info.hasGrades) {
+      liveSgpaSum += info.gpa;
+      liveSgpaCount++;
+    }
+  });
+
+  if (state.previousSems && Array.isArray(state.previousSems)) {
+    state.previousSems.forEach(val => {
+      const parsed = parseFloat(val);
+      if (!isNaN(parsed) && parsed >= 0 && parsed <= 10) {
+        liveSgpaSum += parsed;
+        liveSgpaCount++;
+      }
+    });
+  }
+
+  const liveSgpa = liveSgpaCount > 0 ? (liveSgpaSum / liveSgpaCount) : 0;
+
+  const sgpaValEl = document.getElementById('sgpa-display-value');
+  if (sgpaValEl) sgpaValEl.textContent = liveSgpa > 0 ? liveSgpa.toFixed(2) : '--';
+
+  const sgpaGauge = document.getElementById('sgpa-gauge-fill');
+  if (sgpaGauge) {
+    const circumference = 2 * Math.PI * 40;
+    const sgpaOffset = circumference - (Math.min(liveSgpa / 10, 1) * circumference);
+    sgpaGauge.style.strokeDasharray = `${circumference}`;
+    sgpaGauge.style.strokeDashoffset = `${sgpaOffset}`;
+    if (liveSgpa >= 8.0) sgpaGauge.style.stroke = 'var(--accent-secondary)';
+    else if (liveSgpa >= 6.5) sgpaGauge.style.stroke = 'var(--accent-primary)';
+    else if (liveSgpa >= 5.0) sgpaGauge.style.stroke = 'var(--accent-warning)';
+    else sgpaGauge.style.stroke = 'var(--accent-danger)';
+  }
+}
+
 // Safely render semesters and courses tables
 function renderSemesters() {
   const container = document.getElementById('semesters-container');
@@ -433,7 +627,7 @@ function renderSemesters() {
       { value: 'sem6', text: 'Semester VI' },
       { value: 'sem7', text: 'Semester VII' },
       { value: 'sem8', text: 'Semester VIII' },
-      { value: 'custom', text: 'Custom Semester' }
+
     ];
 
     optionsMap.forEach(opt => {
@@ -480,8 +674,10 @@ function renderSemesters() {
 
     const gpaBadge = document.createElement('span');
     gpaBadge.className = 'sem-stat-badge sem-stat-gpa';
-    gpaBadge.textContent = semGpaInfo.hasGrades ? `GPA: ${semGpaInfo.gpa.toFixed(2)}` : 'GPA: --';
+    gpaBadge.textContent = semGpaInfo.hasGrades ? `SGPA: ${semGpaInfo.gpa.toFixed(2)}` : 'SGPA: --';
     statsContainer.appendChild(gpaBadge);
+
+
 
     // Compute total semester credits
     let semTotalCredits = 0;
@@ -736,9 +932,7 @@ function renderSemesters() {
         row.classList.remove('invalid-row');
         saveState();
         hideResults();
-
-        const semGpa = calculateSemesterGPA(semester);
-        gpaBadge.textContent = semGpa.hasGrades ? `GPA: ${semGpa.gpa.toFixed(2)}` : 'GPA: --';
+        updateHeaderBadges();
       });
       tdGrade.appendChild(gradeSelect);
       row.appendChild(tdGrade);
@@ -769,12 +963,7 @@ function renderSemesters() {
         row.classList.remove('invalid-row');
         saveState();
         hideResults();
-
-        let newSemCredits = 0;
-        semester.courses.forEach(c => {
-          if (c.credits !== '') newSemCredits += parseFloat(c.credits);
-        });
-        creditsBadge.textContent = `${newSemCredits} Credits`;
+        updateHeaderBadges();
       });
       tdCredits.appendChild(creditsSelect);
       row.appendChild(tdCredits);
@@ -805,13 +994,20 @@ function hideResults() {
 
 // Perform overall CGPA calculation
 function calculateCGPA() {
-  let hasIncomplete = false;
+  let hasIncompleteActive = false;
+  let activeSemestersCount = 0;
 
-  state.semesters.forEach(semester => {
+  // Find semesters that have at least one grade selected
+  const activeSemesters = state.semesters.filter(semester => {
+    return semester.courses.some(course => course.grade && course.grade !== '');
+  });
+
+  // Validate only active semesters
+  activeSemesters.forEach(semester => {
     semester.courses.forEach(course => {
       const row = document.getElementById(`row-${course.id}`);
       if (course.name === '' || course.grade === '' || course.credits === '') {
-        hasIncomplete = true;
+        hasIncompleteActive = true;
         if (row) {
           row.classList.add('invalid-row');
         }
@@ -823,12 +1019,36 @@ function calculateCGPA() {
     });
   });
 
-  const warning = document.getElementById('validation-warning');
+  // Clear invalid highlights from inactive semesters
+  state.semesters.forEach(semester => {
+    if (!activeSemesters.includes(semester)) {
+      semester.courses.forEach(course => {
+        const row = document.getElementById(`row-${course.id}`);
+        if (row) {
+          row.classList.remove('invalid-row');
+        }
+      });
+    }
+  });
 
-  if (hasIncomplete) {
+  const warning = document.getElementById('validation-warning');
+  const hasGradesOnCards = activeSemesters.length > 0;
+  const hasQuickInputs = state.previousSems && state.previousSems.some(val => !isNaN(parseFloat(val)));
+
+  if (!hasGradesOnCards && !hasQuickInputs) {
     if (warning) {
       const warningText = document.getElementById('warning-text');
-      warningText.textContent = "Please enter subjects, grades, and credit points for all courses in all semesters.";
+      warningText.textContent = "Please enter grades in at least one card or quick input box to calculate.";
+      warning.classList.remove('hidden');
+    }
+    hideResults();
+    return;
+  }
+
+  if (hasIncompleteActive) {
+    if (warning) {
+      const warningText = document.getElementById('warning-text');
+      warningText.textContent = "Please enter subjects, grades, and credit points for all courses in active semesters.";
       warning.classList.remove('hidden');
     }
     hideResults();
@@ -842,24 +1062,96 @@ function calculateCGPA() {
   let totalQualityPoints = 0;
   let totalCredits = 0;
 
-  state.semesters.forEach(semester => {
+  // 1. Add quality points and credits from active card courses
+  activeSemesters.forEach(semester => {
     semester.courses.forEach(course => {
-      const gp = GRADE_POINTS[course.grade] || 0;
-      const cred = parseFloat(course.credits) || 0;
-      totalQualityPoints += gp * cred;
-      totalCredits += cred;
+      if (course.grade !== '' && course.credits !== '') {
+        const gp = GRADE_POINTS[course.grade] || 0;
+        const cred = parseFloat(course.credits) || 0;
+        totalQualityPoints += gp * cred;
+        totalCredits += cred;
+      }
     });
   });
+
+  // CGPA calculation excludes quick input previous semesters; only active semesters are considered.
 
   const cgpa = totalCredits > 0 ? (totalQualityPoints / totalCredits) : 0;
 
   document.getElementById('cgpa-display-value').textContent = cgpa.toFixed(2);
   document.getElementById('total-credits-display').textContent = totalCredits.toString();
-  document.getElementById('percentage-display').textContent = totalCredits > 0 ? (cgpa * 10).toFixed(2) + '%' : '0.00%';
+  document.getElementById('percentage-display').textContent = cgpa > 0 ? (cgpa * 10).toFixed(2) + '%' : '0.00%';
+
+  // Populate SGPA breakdown in the results card
+  const breakdownContainer = document.getElementById('sgpa-breakdown-container');
+  if (breakdownContainer) {
+    breakdownContainer.replaceChildren();
+
+    // Render Quick Inputs first
+    if (state.previousSems && Array.isArray(state.previousSems)) {
+      state.previousSems.forEach((val, index) => {
+        const parsedVal = parseFloat(val);
+        if (!isNaN(parsedVal)) {
+          const item = document.createElement('div');
+          item.style.display = 'flex';
+          item.style.justify = 'space-between';
+          item.style.alignItems = 'center';
+
+          const label = document.createElement('span');
+          label.style.color = 'var(--text-muted)';
+          label.style.fontSize = '0.85rem';
+          label.style.fontWeight = '500';
+
+          const romanMap = ['I', 'II', 'III', 'IV', 'V', 'VI', 'VII', 'VIII'];
+          const romanName = index < 8 ? romanMap[index] : (index + 1).toString();
+          label.textContent = `Semester ${romanName} SGPA:`;
+
+          const valEl = document.createElement('span');
+          valEl.style.fontFamily = 'var(--font-heading)';
+          valEl.style.fontSize = '1.05rem';
+          valEl.style.fontWeight = '700';
+          valEl.style.color = '#ffffff';
+          valEl.textContent = parsedVal.toFixed(2);
+
+          item.appendChild(label);
+          item.appendChild(valEl);
+          breakdownContainer.appendChild(item);
+        }
+      });
+    }
+
+    // Render Active Card SGPAs
+    activeSemesters.forEach(semester => {
+      const semGpaInfo = calculateSemesterGPA(semester);
+      if (semGpaInfo.hasGrades) {
+        const item = document.createElement('div');
+        item.style.display = 'flex';
+        item.style.justify = 'space-between';
+        item.style.alignItems = 'center';
+
+        const label = document.createElement('span');
+        label.style.color = 'var(--text-muted)';
+        label.style.fontSize = '0.85rem';
+        label.style.fontWeight = '500';
+        label.textContent = `${semester.name} SGPA:`;
+
+        const val = document.createElement('span');
+        val.style.fontFamily = 'var(--font-heading)';
+        val.style.fontSize = '1.05rem';
+        val.style.fontWeight = '700';
+        val.style.color = '#ffffff';
+        val.textContent = semGpaInfo.gpa.toFixed(2);
+
+        item.appendChild(label);
+        item.appendChild(val);
+        breakdownContainer.appendChild(item);
+      }
+    });
+  }
 
   const classEl = document.getElementById('cgpa-classification');
   let classification = "-";
-  if (totalCredits > 0) {
+  if (cgpa > 0) {
     if (cgpa >= 9.0) classification = "Outstanding (O)";
     else if (cgpa >= 8.0) classification = "First Class with Distinction";
     else if (cgpa >= 6.5) classification = "First Class";
@@ -888,6 +1180,51 @@ function calculateCGPA() {
     }
   }
 
+  // Compute and display overall SGPA (average of all semester SGPAs)
+  let totalSgpaSum = 0;
+  let totalSgpaCount = 0;
+
+  activeSemesters.forEach(semester => {
+    const info = calculateSemesterGPA(semester);
+    if (info.hasGrades) {
+      totalSgpaSum += info.gpa;
+      totalSgpaCount++;
+    }
+  });
+
+  if (state.previousSems && Array.isArray(state.previousSems)) {
+    state.previousSems.forEach(val => {
+      const parsed = parseFloat(val);
+      if (!isNaN(parsed) && parsed >= 0 && parsed <= 10) {
+        totalSgpaSum += parsed;
+        totalSgpaCount++;
+      }
+    });
+  }
+
+  const overallSgpa = totalSgpaCount > 0 ? (totalSgpaSum / totalSgpaCount) : 0;
+
+  const sgpaValEl = document.getElementById('sgpa-display-value');
+  if (sgpaValEl) sgpaValEl.textContent = overallSgpa.toFixed(2);
+
+  const sgpaGauge = document.getElementById('sgpa-gauge-fill');
+  if (sgpaGauge) {
+    const circumference = 2 * Math.PI * 40;
+    const sgpaOffset = circumference - (Math.min(overallSgpa / 10, 1) * circumference);
+    sgpaGauge.style.strokeDasharray = `${circumference}`;
+    sgpaGauge.style.strokeDashoffset = `${sgpaOffset}`;
+
+    if (overallSgpa >= 8.0) {
+      sgpaGauge.style.stroke = "var(--accent-secondary)";
+    } else if (overallSgpa >= 6.5) {
+      sgpaGauge.style.stroke = "var(--accent-primary)";
+    } else if (overallSgpa >= 5.0) {
+      sgpaGauge.style.stroke = "var(--accent-warning)";
+    } else {
+      sgpaGauge.style.stroke = "var(--accent-danger)";
+    }
+  }
+
   const resultsCard = document.getElementById('results-card');
   if (resultsCard) {
     resultsCard.classList.add('show-results');
@@ -905,6 +1242,7 @@ function resetAllData() {
     () => {
       state = getInitialDefaultState();
       saveState();
+      renderPreviousSemsInputs();
       renderSemesters();
       hideResults();
     }

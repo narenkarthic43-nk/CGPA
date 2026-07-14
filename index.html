@@ -39,6 +39,55 @@
     <div class="split-layout">
       <!-- Left Column: Main Calculator -->
       <section class="calculator-section">
+        <!-- Quick Input: Previous Semesters SGPAs -->
+        <div class="card setup-card previous-sems-card"
+          style="border-left: 4px solid var(--accent-secondary); margin-bottom: 1.5rem;">
+          <div style="display: flex; flex-direction: column; gap: 0.75rem; width: 100%;">
+            <div
+              style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 1rem;">
+              <h3
+                style="font-family: var(--font-heading); font-size: 1.15rem; font-weight: 700; color: #ffffff; margin: 0;">
+                Quick Input: Previous Semester SGPAs</h3>
+              <div style="display: flex; align-items: center; gap: 0.5rem;">
+                <label for="prev-sem-count-select"
+                  style="font-size: 0.85rem; color: var(--text-muted); font-weight: 600;">Semesters:</label>
+                <select id="prev-sem-count-select" class="input-select"
+                  style="width: 80px; padding: 0.4rem 1.75rem 0.4rem 0.5rem; font-size: 0.85rem;">
+                  <option value="1">1</option>
+                  <option value="2">2</option>
+                  <option value="3">3</option>
+                  <option value="4">4</option>
+                  <option value="5">5</option>
+                  <option value="6">6</option>
+                  <option value="7">7</option>
+                  <option value="8">8</option>
+
+                </select>
+              </div>
+            </div>
+            <p style="font-size: 0.8rem; color: var(--text-muted); margin: 0; line-height: 1.4;">If you already know
+              your past semester SGPAs, enter them here to skip inputting all individual subjects.</p>
+            <div id="prev-sems-inputs-container"
+              style="display: grid; grid-template-columns: repeat(auto-fill, minmax(130px, 1fr)); gap: 0.75rem; margin-top: 0.5rem;">
+              <!-- Dynamically populated in app.js -->
+            </div>
+            <!-- Calculate button + inline SGPA result inside same card -->
+            <div id="quick-sgpa-action-row" style="display: none; flex-direction: column; gap: 0.75rem; margin-top: 0.75rem;">
+              <button id="quick-calc-sgpa-btn" class="btn" style="padding: 0.6rem 1.4rem; font-size: 0.95rem; font-family: var(--font-heading); font-weight: 700; background: linear-gradient(135deg, var(--accent-primary), var(--accent-secondary)); border-radius: 8px; color: #fff; border: none; cursor: pointer; width: fit-content;">
+                Calculate SGPA
+              </button>
+              <!-- Result row — full width inside same card -->
+              <div id="quick-sgpa-result-box" style="display: none; align-items: center; justify-content: space-between; background: rgba(16,185,129,0.07); border: 1px solid rgba(16,185,129,0.2); border-radius: 10px; padding: 0.75rem 1.25rem; width: 100%;">
+                <div style="display: flex; flex-direction: column; gap: 0.2rem;">
+                  <span style="font-size: 0.72rem; color: var(--text-muted); font-weight: 600; text-transform: uppercase; letter-spacing: 0.08em;">Overall SGPA</span>
+                  <span style="font-size: 0.8rem; color: var(--text-muted);">Sum of SGPAs ÷ No. of Semesters</span>
+                </div>
+                <span id="quick-sgpa-result-value" style="font-family: var(--font-heading); font-size: 2rem; font-weight: 800; color: var(--accent-secondary); letter-spacing: -0.02em;">0.00</span>
+              </div>
+            </div>
+          </div>
+        </div>
+
         <div id="semesters-container">
           <!-- Dynamically populated in app.js -->
         </div>
@@ -76,12 +125,14 @@
 
       <!-- Right Column: Sidebar (Results & Reference Scale) -->
       <aside class="sidebar-section">
+
         <!-- Results Card (Shows on calculate) -->
         <div class="card results-card" id="results-card">
           <div class="card-header">
             <h3>Calculated Performance</h3>
           </div>
           <div class="results-dashboard-content">
+            <!-- CGPA gauge only -->
             <div class="gauge-container">
               <svg class="radial-gauge" viewBox="0 0 100 100">
                 <circle class="gauge-bg" cx="50" cy="50" r="40" stroke-width="8"></circle>
@@ -92,6 +143,10 @@
                 <span class="gauge-val" id="cgpa-display-value">0.00</span>
                 <span class="gauge-label">CGPA</span>
               </div>
+            </div>
+            <div id="sgpa-breakdown-container"
+              style="width: 100%; border-top: 1px solid rgba(255, 255, 255, 0.05); padding-top: 1rem; margin-top: 0.5rem; display: flex; flex-direction: column; gap: 0.5rem;">
+              <!-- Dynamically populated in app.js -->
             </div>
 
             <div class="results-stats">
@@ -168,7 +223,8 @@
               <line x1="12" y1="8" x2="12.01" y2="8"></line>
             </svg>
             <div>
-              <p style="margin-bottom: 4px;">Formula: CGPA = &Sigma;(Grade Point &times; Credits) / &Sigma;(Credits)</p>
+              <p style="margin-bottom: 4px;">SGPA = &Sigma;(Grade Point &times; Credits) / &Sigma;(Credits)</p>
+              <p style="margin-bottom: 4px;">CGPA = &Sigma;(SGPA) / Semesters Count</p>
               <p>Percentage = CGPA &times; 10</p>
             </div>
           </div>

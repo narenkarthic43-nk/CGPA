@@ -451,6 +451,21 @@ body {
   padding: 0.5rem 0;
 }
 
+/* Two gauges side-by-side inside results card */
+.results-dashboard-content .gauge-container {
+  width: 120px;
+  height: 120px;
+}
+
+.gauges-row {
+  display: flex;
+  flex-direction: row;
+  justify-content: center;
+  align-items: center;
+  gap: 2rem;
+  width: 100%;
+}
+
 /* Radial Gauge Chart */
 .gauge-container {
   position: relative;
@@ -769,6 +784,12 @@ body {
   background: rgba(255, 255, 255, 0.05);
   color: var(--text-primary);
   border: 1px solid rgba(255, 255, 255, 0.08);
+}
+
+.sem-stat-cgpa {
+  background: rgba(59, 130, 246, 0.15);
+  color: #60a5fa;
+  border: 1px solid rgba(59, 130, 246, 0.25);
 }
 
 .semester-controls {
