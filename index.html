@@ -1,0 +1,227 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="description" content="Calculate your CGPA with the MEC CGPA Calculator. Simple, responsive, and secure.">
+  <title>MEC CGPA Calculator | Academic Performance Tracker</title>
+  <!-- Google Fonts: Outfit (headings) and Inter (body) -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link
+    href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Outfit:wght@400;500;600;700;800&display=swap"
+    rel="stylesheet">
+  <link rel="stylesheet" href="style.css">
+</head>
+
+<body>
+  <div class="glass-bg-blobs">
+    <div class="blob blob-1"></div>
+    <div class="blob blob-2"></div>
+  </div>
+
+  <header class="app-header">
+    <div class="header-container">
+      <div class="brand">
+        <svg class="brand-icon" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+          stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M22 10v6M2 10l10-5 10 5-10 5z" />
+          <path d="M6 12v5c0 2 2 3 6 3s6-1 6-3v-5" />
+        </svg>
+        <h1>MEC CGPA</h1>
+      </div>
+      <p class="subtitle">Calculate your GPA and CGPA with precision and speed.</p>
+    </div>
+  </header>
+
+  <main class="main-content">
+    <div class="split-layout">
+      <!-- Left Column: Main Calculator -->
+      <section class="calculator-section">
+        <!-- Step 1: Input Subject Count -->
+        <div class="card setup-card">
+          <label for="subject-count-input" class="setup-label">Number of Subjects you Written so far:</label>
+          <div class="input-wrapper">
+            <input type="number" id="subject-count-input" min="1" max="30" value="5"
+              class="input-text subject-count-field">
+          </div>
+        </div>
+
+        <!-- Step 2: Dynamic Subjects List -->
+        <div class="card subjects-card hidden" id="subjects-card">
+          <div class="card-header">
+            <h3>Subject Grade & Credit Points</h3>
+          </div>
+          <div class="courses-table-container">
+            <table class="courses-table">
+              <thead>
+                <tr>
+                  <th style="width: 50%;">Subject Name (Optional)</th>
+                  <th style="width: 25%;">Grade</th>
+                  <th style="width: 25%;">Credit Point</th>
+                </tr>
+              </thead>
+              <tbody id="subjects-tbody">
+                <!-- Dynamically populated in app.js -->
+              </tbody>
+            </table>
+          </div>
+        </div>
+
+        <!-- Step 3: Action Controls -->
+        <div class="action-bar">
+          <div id="validation-warning" class="validation-warning hidden">
+            <svg class="warning-icon" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none"
+              stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <circle cx="12" cy="12" r="10"></circle>
+              <line x1="12" y1="8" x2="12" y2="12"></line>
+              <line x1="12" y1="16" x2="12.01" y2="16"></line>
+            </svg>
+            <span id="warning-text">Please select grades and credit points for all subjects.</span>
+          </div>
+
+          <button id="calculate-btn" class="btn btn-primary calculate-btn-main">
+            Calculate CGPA
+          </button>
+        </div>
+      </section>
+
+      <!-- Right Column: Sidebar (Results & Reference Scale) -->
+      <aside class="sidebar-section">
+        <!-- Results Card (Shows on calculate) -->
+        <div class="card results-card" id="results-card">
+          <div class="card-header">
+            <h3>Calculated Performance</h3>
+          </div>
+          <div class="results-dashboard-content">
+            <div class="gauge-container">
+              <svg class="radial-gauge" viewBox="0 0 100 100">
+                <circle class="gauge-bg" cx="50" cy="50" r="40" stroke-width="8"></circle>
+                <circle class="gauge-fill" id="cgpa-gauge-fill" cx="50" cy="50" r="40" stroke-width="8"
+                  stroke-dasharray="251.2" stroke-dashoffset="251.2"></circle>
+              </svg>
+              <div class="gauge-text">
+                <span class="gauge-val" id="cgpa-display-value">0.00</span>
+                <span class="gauge-label">CGPA</span>
+              </div>
+            </div>
+
+            <div class="results-stats">
+              <div class="result-stat-item">
+                <span class="label">Total Credits:</span>
+                <span class="val" id="total-credits-display">0</span>
+              </div>
+              <div class="result-stat-item">
+                <span class="label">Percentage:</span>
+                <span class="val font-highlight" id="percentage-display">0.00%</span>
+              </div>
+              <div class="result-stat-item">
+                <span class="label">Classification:</span>
+                <span class="val font-highlight" id="cgpa-classification">-</span>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Grade Point System Reference -->
+        <div class="card grade-scale-card">
+          <div class="card-header">
+            <h3>Grade System Scale</h3>
+          </div>
+          <div class="grade-table-wrapper">
+            <table class="grade-table">
+              <thead>
+                <tr>
+                  <th>Grade</th>
+                  <th>Point</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr>
+                  <td>O</td>
+                  <td><span class="badge point-badge highlight-10">10.0</span></td>
+                </tr>
+                <tr>
+                  <td>A+</td>
+                  <td><span class="badge point-badge highlight-9">9.0</span></td>
+                </tr>
+                <tr>
+                  <td>A</td>
+                  <td><span class="badge point-badge highlight-8">8.0</span></td>
+                </tr>
+                <tr>
+                  <td>B+</td>
+                  <td><span class="badge point-badge highlight-7">7.0</span></td>
+                </tr>
+                <tr>
+                  <td>B</td>
+                  <td><span class="badge point-badge highlight-65">6.5</span></td>
+                </tr>
+                <tr>
+                  <td>C+</td>
+                  <td><span class="badge point-badge highlight-6">6.0</span></td>
+                </tr>
+                <tr>
+                  <td>C</td>
+                  <td><span class="badge point-badge highlight-5">5.0</span></td>
+                </tr>
+                <tr>
+                  <td>U</td>
+                  <td><span class="badge point-badge highlight-0">0.0</span></td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+          <div class="reference-note">
+            <svg class="info-icon" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none"
+              stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <circle cx="12" cy="12" r="10"></circle>
+              <line x1="12" y1="16" x2="12" y2="12"></line>
+              <line x1="12" y1="8" x2="12.01" y2="8"></line>
+            </svg>
+            <div>
+              <p style="margin-bottom: 4px;">Formula: CGPA = &Sigma;(Grade Point &times; Credits) / &Sigma;(Credits)</p>
+              <p>Percentage = CGPA &times; 10</p>
+            </div>
+          </div>
+        </div>
+
+        <!-- Print & Reset controls -->
+        <div class="card action-controls-card">
+          <h3>Options</h3>
+          <div class="action-btn-grid">
+            <button id="export-pdf-btn" class="btn btn-outline btn-with-icon">
+              <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"></path>
+                <polyline points="14 2 14 8 20 8"></polyline>
+                <line x1="16" y1="13" x2="8" y2="13"></line>
+                <line x1="16" y1="17" x2="8" y2="17"></line>
+              </svg>
+              Export Report
+            </button>
+            <button id="reset-data-btn" class="btn btn-danger btn-with-icon">
+              <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M3 6h18"></path>
+                <path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6M8 6V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"></path>
+              </svg>
+              Clear Entries
+            </button>
+          </div>
+        </div>
+      </aside>
+    </div>
+  </main>
+
+  <footer class="app-footer">
+    <div class="footer-container">
+      <p>&copy; 2026 MEC CGPA Calculator. Local and private database.</p>
+    </div>
+  </footer>
+
+  <script src="app.js"></script>
+</body>
+
+</html>
