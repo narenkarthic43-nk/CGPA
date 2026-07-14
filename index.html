@@ -39,37 +39,24 @@
     <div class="split-layout">
       <!-- Left Column: Main Calculator -->
       <section class="calculator-section">
-        <!-- Step 1: Input Subject Count -->
-        <div class="card setup-card">
-          <label for="subject-count-input" class="setup-label">Number of Subjects you Written so far:</label>
-          <div class="input-wrapper">
-            <input type="number" id="subject-count-input" min="1" max="30" value="5"
-              class="input-text subject-count-field">
-          </div>
+        <div id="semesters-container">
+          <!-- Dynamically populated in app.js -->
         </div>
 
-        <!-- Step 2: Dynamic Subjects List -->
-        <div class="card subjects-card hidden" id="subjects-card">
-          <div class="card-header">
-            <h3>Subject Grade & Credit Points</h3>
-          </div>
-          <div class="courses-table-container">
-            <table class="courses-table">
-              <thead>
-                <tr>
-                  <th style="width: 50%;">Subject Name (Optional)</th>
-                  <th style="width: 25%;">Grade</th>
-                  <th style="width: 25%;">Credit Point</th>
-                </tr>
-              </thead>
-              <tbody id="subjects-tbody">
-                <!-- Dynamically populated in app.js -->
-              </tbody>
-            </table>
-          </div>
+        <div class="add-semester-container" style="margin-bottom: 1.5rem;">
+          <button id="add-semester-btn" class="btn btn-outline btn-with-icon add-semester-btn-main"
+            style="width: 100%; padding: 0.85rem; border-style: dashed; border-color: rgba(16, 185, 129, 0.4);">
+            <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+              stroke-width="2" stroke-linecap="round" stroke-linejoin="round"
+              style="width: 1.2rem; height: 1.2rem; color: var(--accent-primary);">
+              <line x1="12" y1="5" x2="12" y2="19"></line>
+              <line x1="5" y1="12" x2="19" y2="12"></line>
+            </svg>
+            Add New Semester
+          </button>
         </div>
 
-        <!-- Step 3: Action Controls -->
+        <!-- Action Controls -->
         <div class="action-bar">
           <div id="validation-warning" class="validation-warning hidden">
             <svg class="warning-icon" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none"
@@ -220,6 +207,22 @@
       <p>&copy; 2026 MEC CGPA Calculator. Local and private database.</p>
     </div>
   </footer>
+
+  <!-- Custom Confirm Modal -->
+  <div id="confirm-modal" class="modal-overlay hidden">
+    <div class="modal-card">
+      <div class="modal-header">
+        <h3 id="modal-title">Confirm Action</h3>
+      </div>
+      <div class="modal-body">
+        <p id="modal-message">Are you sure you want to proceed?</p>
+      </div>
+      <div class="modal-actions">
+        <button id="modal-cancel-btn" class="btn btn-outline">Cancel</button>
+        <button id="modal-confirm-btn" class="btn btn-danger">Confirm</button>
+      </div>
+    </div>
+  </div>
 
   <script src="app.js"></script>
 </body>
