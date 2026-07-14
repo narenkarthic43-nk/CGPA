@@ -72,17 +72,23 @@
               <!-- Dynamically populated in app.js -->
             </div>
             <!-- Calculate button + inline SGPA result inside same card -->
-            <div id="quick-sgpa-action-row" style="display: none; flex-direction: column; gap: 0.75rem; margin-top: 0.75rem;">
-              <button id="quick-calc-sgpa-btn" class="btn" style="padding: 0.6rem 1.4rem; font-size: 0.95rem; font-family: var(--font-heading); font-weight: 700; background: linear-gradient(135deg, var(--accent-primary), var(--accent-secondary)); border-radius: 8px; color: #fff; border: none; cursor: pointer; width: fit-content;">
+            <div id="quick-sgpa-action-row"
+              style="display: none; flex-direction: column; gap: 0.75rem; margin-top: 0.75rem;">
+              <button id="quick-calc-sgpa-btn" class="btn"
+                style="padding: 0.6rem 1.4rem; font-size: 0.95rem; font-family: var(--font-heading); font-weight: 700; background: linear-gradient(135deg, var(--accent-primary), var(--accent-secondary)); border-radius: 8px; color: #fff; border: none; cursor: pointer; width: fit-content;">
                 Calculate SGPA
               </button>
               <!-- Result row — full width inside same card -->
-              <div id="quick-sgpa-result-box" style="display: none; align-items: center; justify-content: space-between; background: rgba(16,185,129,0.07); border: 1px solid rgba(16,185,129,0.2); border-radius: 10px; padding: 0.75rem 1.25rem; width: 100%;">
+              <div id="quick-sgpa-result-box"
+                style="display: none; align-items: center; justify-content: space-between; background: rgba(16,185,129,0.07); border: 1px solid rgba(16,185,129,0.2); border-radius: 10px; padding: 0.75rem 1.25rem; width: 100%;">
                 <div style="display: flex; flex-direction: column; gap: 0.2rem;">
-                  <span style="font-size: 0.72rem; color: var(--text-muted); font-weight: 600; text-transform: uppercase; letter-spacing: 0.08em;">Overall SGPA</span>
+                  <span
+                    style="font-size: 0.72rem; color: var(--text-muted); font-weight: 600; text-transform: uppercase; letter-spacing: 0.08em;">Overall
+                    SGPA</span>
                   <span style="font-size: 0.8rem; color: var(--text-muted);">Sum of SGPAs ÷ No. of Semesters</span>
                 </div>
-                <span id="quick-sgpa-result-value" style="font-family: var(--font-heading); font-size: 2rem; font-weight: 800; color: var(--accent-secondary); letter-spacing: -0.02em;">0.00</span>
+                <span id="quick-sgpa-result-value"
+                  style="font-family: var(--font-heading); font-size: 2rem; font-weight: 800; color: var(--accent-secondary); letter-spacing: -0.02em;">0.00</span>
               </div>
             </div>
           </div>
@@ -123,137 +129,136 @@
         </div>
       </section>
 
-      <!-- Right Column: Sidebar (Results & Reference Scale) -->
-      <aside class="sidebar-section">
 
-        <!-- Results Card (Shows on calculate) -->
-        <div class="card results-card" id="results-card">
-          <div class="card-header">
-            <h3>Calculated Performance</h3>
-          </div>
-          <div class="results-dashboard-content">
-            <!-- CGPA gauge only -->
-            <div class="gauge-container">
-              <svg class="radial-gauge" viewBox="0 0 100 100">
-                <circle class="gauge-bg" cx="50" cy="50" r="40" stroke-width="8"></circle>
-                <circle class="gauge-fill" id="cgpa-gauge-fill" cx="50" cy="50" r="40" stroke-width="8"
-                  stroke-dasharray="251.2" stroke-dashoffset="251.2"></circle>
-              </svg>
-              <div class="gauge-text">
-                <span class="gauge-val" id="cgpa-display-value">0.00</span>
-                <span class="gauge-label">CGPA</span>
-              </div>
-            </div>
-            <div id="sgpa-breakdown-container"
-              style="width: 100%; border-top: 1px solid rgba(255, 255, 255, 0.05); padding-top: 1rem; margin-top: 0.5rem; display: flex; flex-direction: column; gap: 0.5rem;">
-              <!-- Dynamically populated in app.js -->
-            </div>
 
-            <div class="results-stats">
-              <div class="result-stat-item">
-                <span class="label">Total Credits:</span>
-                <span class="val" id="total-credits-display">0</span>
-              </div>
-              <div class="result-stat-item">
-                <span class="label">Percentage:</span>
-                <span class="val font-highlight" id="percentage-display">0.00%</span>
-              </div>
-              <div class="result-stat-item">
-                <span class="label">Classification:</span>
-                <span class="val font-highlight" id="cgpa-classification">-</span>
-              </div>
-            </div>
-          </div>
+      <!-- Results Card (Shows on calculate) -->
+      <div class="card results-card" id="results-card">
+        <div class="card-header">
+          <h3>Calculated Performance</h3>
         </div>
-
-        <!-- Grade Point System Reference -->
-        <div class="card grade-scale-card">
-          <div class="card-header">
-            <h3>Grade System Scale</h3>
-          </div>
-          <div class="grade-table-wrapper">
-            <table class="grade-table">
-              <thead>
-                <tr>
-                  <th>Grade</th>
-                  <th>Point</th>
-                </tr>
-              </thead>
-              <tbody>
-                <tr>
-                  <td>O</td>
-                  <td><span class="badge point-badge highlight-10">10.0</span></td>
-                </tr>
-                <tr>
-                  <td>A+</td>
-                  <td><span class="badge point-badge highlight-9">9.0</span></td>
-                </tr>
-                <tr>
-                  <td>A</td>
-                  <td><span class="badge point-badge highlight-8">8.0</span></td>
-                </tr>
-                <tr>
-                  <td>B+</td>
-                  <td><span class="badge point-badge highlight-7">7.0</span></td>
-                </tr>
-                <tr>
-                  <td>B</td>
-                  <td><span class="badge point-badge highlight-65">6.5</span></td>
-                </tr>
-                <tr>
-                  <td>C+</td>
-                  <td><span class="badge point-badge highlight-6">6.0</span></td>
-                </tr>
-                <tr>
-                  <td>C</td>
-                  <td><span class="badge point-badge highlight-5">5.0</span></td>
-                </tr>
-                <tr>
-                  <td>U</td>
-                  <td><span class="badge point-badge highlight-0">0.0</span></td>
-                </tr>
-              </tbody>
-            </table>
-          </div>
-          <div class="reference-note">
-            <svg class="info-icon" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none"
-              stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-              <circle cx="12" cy="12" r="10"></circle>
-              <line x1="12" y1="16" x2="12" y2="12"></line>
-              <line x1="12" y1="8" x2="12.01" y2="8"></line>
+        <div class="results-dashboard-content">
+          <!-- CGPA gauge only -->
+          <div class="gauge-container">
+            <svg class="radial-gauge" viewBox="0 0 100 100">
+              <circle class="gauge-bg" cx="50" cy="50" r="40" stroke-width="8"></circle>
+              <circle class="gauge-fill" id="cgpa-gauge-fill" cx="50" cy="50" r="40" stroke-width="8"
+                stroke-dasharray="251.2" stroke-dashoffset="251.2"></circle>
             </svg>
-            <div>
-              <p style="margin-bottom: 4px;">SGPA = &Sigma;(Grade Point &times; Credits) / &Sigma;(Credits)</p>
-              <p style="margin-bottom: 4px;">CGPA = &Sigma;(SGPA) / Semesters Count</p>
-              <p>Percentage = CGPA &times; 10</p>
+            <div class="gauge-text">
+              <span class="gauge-val" id="cgpa-display-value">0.00</span>
+              <span class="gauge-label">CGPA</span>
+            </div>
+          </div>
+          <div id="sgpa-breakdown-container"
+            style="width: 100%; border-top: 1px solid rgba(255, 255, 255, 0.05); padding-top: 1rem; margin-top: 0.5rem; display: flex; flex-direction: column; gap: 0.5rem;">
+            <!-- Dynamically populated in app.js -->
+          </div>
+
+          <div class="results-stats">
+            <div class="result-stat-item">
+              <span class="label">Total Credits:</span>
+              <span class="val" id="total-credits-display">0</span>
+            </div>
+            <div class="result-stat-item">
+              <span class="label">Percentage:</span>
+              <span class="val font-highlight" id="percentage-display">0.00%</span>
+            </div>
+            <div class="result-stat-item">
+              <span class="label">Classification:</span>
+              <span class="val font-highlight" id="cgpa-classification">-</span>
             </div>
           </div>
         </div>
+      </div>
 
-        <!-- Print & Reset controls -->
-        <div class="card action-controls-card">
-          <h3>Options</h3>
-          <div class="action-btn-grid">
-            <button id="export-pdf-btn" class="btn btn-outline btn-with-icon">
-              <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor"
-                stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-                <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"></path>
-                <polyline points="14 2 14 8 20 8"></polyline>
-                <line x1="16" y1="13" x2="8" y2="13"></line>
-                <line x1="16" y1="17" x2="8" y2="17"></line>
-              </svg>
-              Export Report
-            </button>
-            <button id="reset-data-btn" class="btn btn-danger btn-with-icon">
-              <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor"
-                stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-                <path d="M3 6h18"></path>
-                <path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6M8 6V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"></path>
-              </svg>
-              Clear Entries
-            </button>
+      <!-- Grade Point System Reference -->
+      <div class="card grade-scale-card">
+        <div class="card-header">
+          <h3>Grade System Scale</h3>
+        </div>
+        <div class="grade-table-wrapper">
+          <table class="grade-table">
+            <thead>
+              <tr>
+                <th>Grade</th>
+                <th>Point</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td>O</td>
+                <td><span class="badge point-badge highlight-10">10.0</span></td>
+              </tr>
+              <tr>
+                <td>A+</td>
+                <td><span class="badge point-badge highlight-9">9.0</span></td>
+              </tr>
+              <tr>
+                <td>A</td>
+                <td><span class="badge point-badge highlight-8">8.0</span></td>
+              </tr>
+              <tr>
+                <td>B+</td>
+                <td><span class="badge point-badge highlight-7">7.0</span></td>
+              </tr>
+              <tr>
+                <td>B</td>
+                <td><span class="badge point-badge highlight-65">6.5</span></td>
+              </tr>
+              <tr>
+                <td>C+</td>
+                <td><span class="badge point-badge highlight-6">6.0</span></td>
+              </tr>
+              <tr>
+                <td>C</td>
+                <td><span class="badge point-badge highlight-5">5.0</span></td>
+              </tr>
+              <tr>
+                <td>U</td>
+                <td><span class="badge point-badge highlight-0">0.0</span></td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+        <div class="reference-note">
+          <svg class="info-icon" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none"
+            stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <circle cx="12" cy="12" r="10"></circle>
+            <line x1="12" y1="16" x2="12" y2="12"></line>
+            <line x1="12" y1="8" x2="12.01" y2="8"></line>
+          </svg>
+          <div>
+            <p style="margin-bottom: 4px;">SGPA = &Sigma;(Grade Point &times; Credits) / &Sigma;(Credits)</p>
+            <p style="margin-bottom: 4px;">CGPA = &Sigma;(SGPA) / Semesters Count</p>
+            <p>Percentage = CGPA &times; 10</p>
           </div>
         </div>
+      </div>
+
+      <!-- Print & Reset controls -->
+      <div class="card action-controls-card">
+        <h3>Options</h3>
+        <div class="action-btn-grid">
+          <button id="export-pdf-btn" class="btn btn-outline btn-with-icon">
+            <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+              stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"></path>
+              <polyline points="14 2 14 8 20 8"></polyline>
+              <line x1="16" y1="13" x2="8" y2="13"></line>
+              <line x1="16" y1="17" x2="8" y2="17"></line>
+            </svg>
+            Export Report
+          </button>
+          <button id="reset-data-btn" class="btn btn-danger btn-with-icon">
+            <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+              stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M3 6h18"></path>
+              <path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6M8 6V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"></path>
+            </svg>
+            Clear Entries
+          </button>
+        </div>
+      </div>
       </aside>
     </div>
   </main>

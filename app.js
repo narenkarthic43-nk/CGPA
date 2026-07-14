@@ -24,11 +24,11 @@ const DEFAULT_SYLLABUS = [
 
 const SYLLABUS_PRESETS = {
   sem1: [
-    { name: 'Matrices and Calculus', credits: 4 },
+    { name: 'Algebra and Calculus', credits: 4 },
     { name: 'Engineering Graphics', credits: 3 },
-    { name: 'Engineering Chemistry', credits: 3 },
-    { name: 'Problem Solving and Python Programming', credits: 3 },
-    { name: ' Chemistry Lab', credits: 1 },
+    { name: 'Chemistry', credits: 3 },
+    { name: 'Python Programming', credits: 3 },
+    { name: 'Chemistry Lab', credits: 1 },
     { name: 'Python Programming Lab', credits: 1 },
     { name: 'Professional English - I', credits: 3 },
     { name: 'Heritage of Tamils', credits: 1 }
