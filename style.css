@@ -126,6 +126,13 @@ body {
   flex-wrap: wrap;
 }
 
+.header-actions {
+  display: flex;
+  align-items: center;
+  gap: 0.65rem;
+  flex-wrap: wrap;
+}
+
 .btn-pdf-top {
   background: linear-gradient(135deg, var(--accent-primary) 0%, var(--accent-secondary) 100%);
   color: #ffffff;
@@ -704,6 +711,18 @@ body {
   grid-template-columns: 1fr;
   gap: 0.75rem;
   margin-top: 0.75rem;
+}
+
+.top-options-card {
+  margin-bottom: 1.5rem;
+  border-left: 4px solid var(--accent-primary) !important;
+}
+
+.top-options-btn-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+  gap: 0.75rem;
+  width: 100%;
 }
 
 .card-footer {
@@ -1351,69 +1370,36 @@ body {
   }
 
   .courses-table-container {
-    overflow-x: hidden;
+    overflow-x: auto;
+    -webkit-overflow-scrolling: touch;
     width: 100%;
-    margin: 0;
+    margin-bottom: 0.5rem;
   }
 
-  .courses-table,
-  .courses-table tbody,
-  .courses-table tr {
-    display: block;
+  .courses-table {
     width: 100%;
+    min-width: 340px;
+    table-layout: auto;
   }
 
-  .courses-table thead {
-    display: none;
-  }
-
-  .course-row {
-    display: flex;
-    flex-wrap: wrap;
-    gap: 0.4rem;
-    padding: 0.6rem;
-    border-bottom: 1px solid rgba(255, 255, 255, 0.06);
-    background: rgba(255, 255, 255, 0.02);
-    border-radius: var(--radius-sm);
-    margin-bottom: 0.6rem;
-    align-items: center;
-  }
-
-  .course-row td {
-    display: block;
-    padding: 0 !important;
-    border: none !important;
-  }
-
-  .course-row td:nth-child(1) {
-    flex: 1 1 100%;
-    width: 100%;
-  }
-
-  .course-row td:nth-child(2) {
-    flex: 1 1 calc(50% - 0.2rem);
-    width: calc(50% - 0.2rem);
-  }
-
-  .course-row td:nth-child(3) {
-    flex: 1 1 calc(50% - 0.2rem);
-    width: calc(50% - 0.2rem);
+  .courses-table th, 
+  .courses-table td {
+    padding: 0.5rem 0.35rem;
+    font-size: 0.85rem;
   }
 
   .courses-table td .input-text, 
   .courses-table td .input-select {
     font-size: 0.85rem;
-    padding: 0.45rem 0.6rem;
-    height: 38px;
+    padding: 0.45rem 0.4rem;
     width: 100%;
-    max-width: 100%;
     box-sizing: border-box;
   }
 
   .courses-table td .input-select {
     padding-right: 1.5rem;
-    background-position: right 0.4rem center;
-    background-size: 0.85rem;
+    background-position: right 0.35rem center;
+    background-size: 0.8rem;
   }
 
   #prev-sems-inputs-container {
