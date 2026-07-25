@@ -1258,127 +1258,171 @@ body {
   color: #9ca3af;
 }
 
-/* Comprehensive Mobile Responsive & Centered Styles */
-@media (max-width: 900px) {
-  .app-header {
-    padding: 2rem 1rem 1.25rem 1rem;
-    text-align: center;
-  }
-
-  .header-container {
-    display: flex;
-    flex-direction: column;
-    align-items: center;
-    justify-content: center;
-    text-align: center;
-  }
-
-  .header-content-wrapper {
-    flex-direction: column;
-    justify-content: center;
-    align-items: center;
-    gap: 1rem;
-    width: 100%;
-    text-align: center;
-  }
-
-  .brand {
-    justify-content: center;
-    margin-bottom: 0.25rem;
-  }
-
-  .btn-pdf-top {
-    width: 100%;
-    max-width: 280px;
-    justify-content: center;
-  }
-
-  .subtitle {
-    text-align: center;
-    margin: 0.5rem auto 0 auto;
-  }
-
+/* Responsive Mobile View Optimizations */
+@media (max-width: 992px) {
   .split-layout {
     grid-template-columns: 1fr;
     gap: 1.5rem;
   }
+}
+
+@media (max-width: 600px) {
+  html, body {
+    overflow-x: hidden;
+    width: 100%;
+  }
+
+  body {
+    padding-bottom: 30px;
+  }
+
+  .app-header {
+    padding: 1.5rem 0.75rem 0.75rem 0.75rem;
+  }
+
+  .brand h1 {
+    font-size: 1.8rem;
+  }
+
+  .subtitle {
+    font-size: 0.85rem;
+  }
+
+  .header-content-wrapper {
+    flex-direction: column;
+    align-items: center;
+    text-align: center;
+    gap: 0.75rem;
+  }
+
+  .btn-pdf-top {
+    width: 100%;
+    justify-content: center;
+  }
 
   .main-content {
-    padding: 0 1rem;
+    padding: 0 0.5rem;
+    width: 100%;
+  }
+
+  .card {
+    padding: 0.85rem 0.65rem;
+    border-radius: var(--radius-md);
+    margin-bottom: 1rem;
+    width: 100%;
   }
 
   .setup-card {
-    padding: 1.25rem 1rem;
-    text-align: center;
-  }
-
-  .setup-card > div {
-    align-items: center;
-    text-align: center;
-  }
-
-  .setup-card h3 {
-    text-align: center;
-    width: 100%;
-  }
-
-  #prev-sems-inputs-container {
-    justify-content: center;
-  }
-
-  #quick-sgpa-action-row {
-    align-items: center;
-    width: 100%;
-  }
-
-  #quick-sgpa-result-box {
-    flex-direction: column;
-    text-align: center;
-    gap: 0.5rem;
-    justify-content: center;
+    padding: 1rem 0.75rem;
   }
 
   .semester-header {
     flex-direction: column;
-    justify-content: center;
-    align-items: center;
-    text-align: center;
-    gap: 0.85rem;
+    align-items: flex-start;
+    gap: 0.65rem;
   }
 
   .semester-title-group {
-    flex-direction: column;
-    justify-content: center;
-    align-items: center;
-    text-align: center;
-    gap: 0.5rem;
     width: 100%;
+    justify-content: space-between;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 0.5rem;
   }
 
   .semester-title-select {
-    text-align: center;
-    text-align-last: center;
-    margin-left: 0;
-  }
-
-  .semester-stats {
-    justify-content: center;
-    flex-wrap: wrap;
+    font-size: 1.1rem;
+    max-width: 160px;
   }
 
   .semester-controls {
-    justify-content: center;
+    width: 100%;
+    justify-content: space-between;
+    gap: 0.5rem;
+  }
+
+  .semester-stats {
+    gap: 0.35rem;
+  }
+
+  .sem-stat-badge {
+    font-size: 0.7rem;
+    padding: 0.15rem 0.4rem;
+  }
+
+  .courses-table-container {
+    overflow-x: hidden;
+    width: 100%;
+    margin: 0;
+  }
+
+  .courses-table,
+  .courses-table tbody,
+  .courses-table tr {
+    display: block;
     width: 100%;
   }
 
-  .action-bar {
+  .courses-table thead {
+    display: none;
+  }
+
+  .course-row {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.4rem;
+    padding: 0.6rem;
+    border-bottom: 1px solid rgba(255, 255, 255, 0.06);
+    background: rgba(255, 255, 255, 0.02);
+    border-radius: var(--radius-sm);
+    margin-bottom: 0.6rem;
     align-items: center;
-    text-align: center;
+  }
+
+  .course-row td {
+    display: block;
+    padding: 0 !important;
+    border: none !important;
+  }
+
+  .course-row td:nth-child(1) {
+    flex: 1 1 100%;
+    width: 100%;
+  }
+
+  .course-row td:nth-child(2) {
+    flex: 1 1 calc(50% - 0.2rem);
+    width: calc(50% - 0.2rem);
+  }
+
+  .course-row td:nth-child(3) {
+    flex: 1 1 calc(50% - 0.2rem);
+    width: calc(50% - 0.2rem);
+  }
+
+  .courses-table td .input-text, 
+  .courses-table td .input-select {
+    font-size: 0.85rem;
+    padding: 0.45rem 0.6rem;
+    height: 38px;
+    width: 100%;
+    max-width: 100%;
+    box-sizing: border-box;
+  }
+
+  .courses-table td .input-select {
+    padding-right: 1.5rem;
+    background-position: right 0.4rem center;
+    background-size: 0.85rem;
+  }
+
+  #prev-sems-inputs-container {
+    grid-template-columns: repeat(auto-fill, minmax(100px, 1fr)) !important;
+    gap: 0.5rem !important;
   }
 
   .action-bar-buttons {
     flex-direction: column;
-    width: 100%;
     gap: 0.75rem;
   }
 
@@ -1386,79 +1430,37 @@ body {
     width: 100%;
   }
 
-  .results-card {
-    text-align: center;
-  }
-
-  .results-dashboard-content {
-    align-items: center;
-    text-align: center;
+  .modal-card {
+    width: 95%;
+    padding: 1rem;
   }
 
   .gauges-row {
     flex-direction: column;
-    align-items: center;
-  }
-
-  .grade-scale-card,
-  .action-controls-card {
-    text-align: center;
-  }
-
-  .card-header h3 {
-    text-align: center;
-  }
-
-  .grade-table th, 
-  .grade-table td {
-    text-align: center;
-  }
-
-  .action-btn-grid {
-    width: 100%;
-  }
-
-  .action-btn-grid .btn {
-    width: 100%;
-  }
-
-  .app-footer {
-    text-align: center;
+    gap: 1rem;
   }
 }
 
-@media (max-width: 600px) {
-  .courses-table-container {
-    overflow-x: auto;
-    -webkit-overflow-scrolling: touch;
+@media (max-width: 400px) {
+  .card {
+    padding: 0.75rem 0.5rem;
   }
 
   .courses-table th, 
   .courses-table td {
-    padding: 0.55rem 0.35rem;
-    font-size: 0.85rem;
+    padding: 0.35rem 0.15rem;
+    font-size: 0.75rem;
   }
 
-  .input-text, .input-select {
-    font-size: 0.85rem;
-    padding: 0.5rem 0.65rem;
+  .courses-table td .input-text, 
+  .courses-table td .input-select {
+    font-size: 0.75rem;
+    padding: 0.35rem 0.2rem;
   }
 
-  .btn {
-    font-size: 0.88rem;
-    padding: 0.6rem 1rem;
-  }
-
-  .calculate-btn-main,
-  .calculate-btn-pdf {
-    font-size: 1rem;
-    padding: 0.85rem 1.25rem;
-  }
-
-  .modal-card {
-    width: 92%;
-    padding: 1.25rem;
-    margin: 0 auto;
+  .sem-stat-badge {
+    font-size: 0.65rem;
+    padding: 0.1rem 0.3rem;
   }
 }
 
