@@ -66,26 +66,6 @@ function getInitialDefaultState() {
     });
   });
 
-  const sem2Courses = [];
-  SYLLABUS_PRESETS.sem2.forEach((item, index) => {
-    sem2Courses.push({
-      id: `c-sem2-${index + 1}-${Math.floor(Math.random() * 1000)}`,
-      name: item.name,
-      grade: '',
-      credits: item.credits
-    });
-  });
-
-  const sem3Courses = [];
-  SYLLABUS_PRESETS.sem3.forEach((item, index) => {
-    sem3Courses.push({
-      id: `c-sem3-${index + 1}-${Math.floor(Math.random() * 1000)}`,
-      name: item.name,
-      grade: '',
-      credits: item.credits
-    });
-  });
-
   return {
     semesters: [
       {
@@ -94,20 +74,6 @@ function getInitialDefaultState() {
         preset: 'sem1',
         subjectCount: SYLLABUS_PRESETS.sem1.length,
         courses: sem1Courses
-      },
-      {
-        id: `sem-${Date.now()}-2`,
-        name: 'Semester II',
-        preset: 'sem2',
-        subjectCount: SYLLABUS_PRESETS.sem2.length,
-        courses: sem2Courses
-      },
-      {
-        id: `sem-${Date.now()}-3`,
-        name: 'Semester III',
-        preset: 'sem3',
-        subjectCount: SYLLABUS_PRESETS.sem3.length,
-        courses: sem3Courses
       }
     ],
     previousSems: []
@@ -117,6 +83,10 @@ function getInitialDefaultState() {
 // Migrate legacy single-semester state to new multi-semester schema
 function migrateState(savedState) {
   if (savedState && Array.isArray(savedState.semesters)) {
+    const hasAnyGrades = savedState.semesters.some(sem => Array.isArray(sem.courses) && sem.courses.some(c => c.grade && c.grade !== ''));
+    if (!hasAnyGrades && savedState.semesters.length > 1) {
+      return getInitialDefaultState();
+    }
     savedState.semesters.forEach((sem, index) => {
       if (!sem.preset) {
         if (sem.name === 'Semester 1' || sem.name === 'Semester I') {
@@ -330,7 +300,7 @@ function renderPreviousSemsInputs() {
     label.style.fontSize = '0.75rem';
     label.style.color = 'var(--text-secondary)';
     label.style.fontWeight = '600';
-    label.textContent = `Sem ${romanMap[i] || (i + 1)} SGPA:`;
+    label.textContent = `Sem ${romanMap[i] || (i + 1)} CGPA:`;
 
     const input = document.createElement('input');
     input.type = 'number';
@@ -536,7 +506,7 @@ function updateHeaderBadges() {
     const semGpaInfo = calculateSemesterGPA(sem);
 
     if (gpaBadge) {
-      gpaBadge.textContent = semGpaInfo.hasGrades ? `SGPA: ${semGpaInfo.gpa.toFixed(2)}` : 'SGPA: --';
+      gpaBadge.textContent = semGpaInfo.hasGrades ? `CGPA: ${semGpaInfo.gpa.toFixed(2)}` : 'CGPA: --';
     }
 
     let semTotalCredits = 0;
@@ -674,7 +644,7 @@ function renderSemesters() {
 
     const gpaBadge = document.createElement('span');
     gpaBadge.className = 'sem-stat-badge sem-stat-gpa';
-    gpaBadge.textContent = semGpaInfo.hasGrades ? `SGPA: ${semGpaInfo.gpa.toFixed(2)}` : 'SGPA: --';
+    gpaBadge.textContent = semGpaInfo.hasGrades ? `CGPA: ${semGpaInfo.gpa.toFixed(2)}` : 'CGPA: --';
     statsContainer.appendChild(gpaBadge);
 
 
@@ -1104,7 +1074,7 @@ function calculateCGPA() {
 
           const romanMap = ['I', 'II', 'III', 'IV', 'V', 'VI', 'VII', 'VIII'];
           const romanName = index < 8 ? romanMap[index] : (index + 1).toString();
-          label.textContent = `Semester ${romanName} SGPA:`;
+          label.textContent = `Semester ${romanName} CGPA:`;
 
           const valEl = document.createElement('span');
           valEl.style.fontFamily = 'var(--font-heading)';
@@ -1133,7 +1103,7 @@ function calculateCGPA() {
         label.style.color = 'var(--text-muted)';
         label.style.fontSize = '0.85rem';
         label.style.fontWeight = '500';
-        label.textContent = `${semester.name} SGPA:`;
+        label.textContent = `${semester.name} CGPA:`;
 
         const val = document.createElement('span');
         val.style.fontFamily = 'var(--font-heading)';

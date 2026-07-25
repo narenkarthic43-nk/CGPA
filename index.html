@@ -4,8 +4,8 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <meta name="description" content="Calculate your CGPA with the MEC CGPA Calculator. Simple, responsive, and secure.">
-  <title>MEC CGPA Calculator | Academic Performance Tracker</title>
+  <meta name="description" content="Calculate your SGPA with the MEC SGPA Calculator. Simple, responsive, and secure.">
+  <title>MEC SGPA Calculator | Academic Performance Tracker</title>
   <!-- Google Fonts: Outfit (headings) and Inter (body) -->
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -29,9 +29,9 @@
           <path d="M22 10v6M2 10l10-5 10 5-10 5z" />
           <path d="M6 12v5c0 2 2 3 6 3s6-1 6-3v-5" />
         </svg>
-        <h1>MEC CGPA</h1>
+        <h1>MEC SGPA</h1>
       </div>
-      <p class="subtitle">Calculate your GPA and CGPA with precision and speed.</p>
+      <p class="subtitle">Calculate your GPA and SGPA with precision and speed.</p>
     </div>
   </header>
 
@@ -39,7 +39,7 @@
     <div class="split-layout">
       <!-- Left Column: Main Calculator -->
       <section class="calculator-section">
-        <!-- Quick Input: Previous Semesters SGPAs -->
+        <!-- Quick Input: Previous Semesters CGPAs -->
         <div class="card setup-card previous-sems-card"
           style="border-left: 4px solid var(--accent-secondary); margin-bottom: 1.5rem;">
           <div style="display: flex; flex-direction: column; gap: 0.75rem; width: 100%;">
@@ -47,7 +47,7 @@
               style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 1rem;">
               <h3
                 style="font-family: var(--font-heading); font-size: 1.15rem; font-weight: 700; color: #ffffff; margin: 0;">
-                Quick Input: Previous Semester SGPAs</h3>
+                Quick Input: Previous Semester CGPAs</h3>
               <div style="display: flex; align-items: center; gap: 0.5rem;">
                 <label for="prev-sem-count-select"
                   style="font-size: 0.85rem; color: var(--text-muted); font-weight: 600;">Semesters:</label>
@@ -66,17 +66,17 @@
               </div>
             </div>
             <p style="font-size: 0.8rem; color: var(--text-muted); margin: 0; line-height: 1.4;">If you already know
-              your past semester SGPAs, enter them here to skip inputting all individual subjects.</p>
+              your past semester CGPAs, enter them here to skip inputting all individual subjects.</p>
             <div id="prev-sems-inputs-container"
               style="display: grid; grid-template-columns: repeat(auto-fill, minmax(130px, 1fr)); gap: 0.75rem; margin-top: 0.5rem;">
               <!-- Dynamically populated in app.js -->
             </div>
-            <!-- Calculate button + inline SGPA result inside same card -->
+            <!-- Calculate button + inline CGPA result inside same card -->
             <div id="quick-sgpa-action-row"
               style="display: none; flex-direction: column; gap: 0.75rem; margin-top: 0.75rem;">
               <button id="quick-calc-sgpa-btn" class="btn"
                 style="padding: 0.6rem 1.4rem; font-size: 0.95rem; font-family: var(--font-heading); font-weight: 700; background: linear-gradient(135deg, var(--accent-primary), var(--accent-secondary)); border-radius: 8px; color: #fff; border: none; cursor: pointer; width: fit-content;">
-                Calculate SGPA
+                Calculate CGPA
               </button>
               <!-- Result row — full width inside same card -->
               <div id="quick-sgpa-result-box"
@@ -84,8 +84,8 @@
                 <div style="display: flex; flex-direction: column; gap: 0.2rem;">
                   <span
                     style="font-size: 0.72rem; color: var(--text-muted); font-weight: 600; text-transform: uppercase; letter-spacing: 0.08em;">Overall
-                    SGPA</span>
-                  <span style="font-size: 0.8rem; color: var(--text-muted);">Sum of SGPAs ÷ No. of Semesters</span>
+                    CGPA</span>
+                  <span style="font-size: 0.8rem; color: var(--text-muted);">Sum of CGPAs ÷ No. of Semesters</span>
                 </div>
                 <span id="quick-sgpa-result-value"
                   style="font-family: var(--font-heading); font-size: 2rem; font-weight: 800; color: var(--accent-secondary); letter-spacing: -0.02em;">0.00</span>
@@ -124,7 +124,7 @@
           </div>
 
           <button id="calculate-btn" class="btn btn-primary calculate-btn-main">
-            Calculate CGPA
+            Calculate SGPA
           </button>
         </div>
       </section>
@@ -137,7 +137,7 @@
           <h3>Calculated Performance</h3>
         </div>
         <div class="results-dashboard-content">
-          <!-- CGPA gauge only -->
+          <!-- SGPA gauge only -->
           <div class="gauge-container">
             <svg class="radial-gauge" viewBox="0 0 100 100">
               <circle class="gauge-bg" cx="50" cy="50" r="40" stroke-width="8"></circle>
@@ -146,7 +146,7 @@
             </svg>
             <div class="gauge-text">
               <span class="gauge-val" id="cgpa-display-value">0.00</span>
-              <span class="gauge-label">CGPA</span>
+              <span class="gauge-label">SGPA</span>
             </div>
           </div>
           <div id="sgpa-breakdown-container"
@@ -228,9 +228,9 @@
             <line x1="12" y1="8" x2="12.01" y2="8"></line>
           </svg>
           <div>
-            <p style="margin-bottom: 4px;">SGPA = &Sigma;(Grade Point &times; Credits) / &Sigma;(Credits)</p>
-            <p style="margin-bottom: 4px;">CGPA = &Sigma;(SGPA) / Semesters Count</p>
-            <p>Percentage = CGPA &times; 10</p>
+            <p style="margin-bottom: 4px;">CGPA = &Sigma;(Grade Point &times; Credits) / &Sigma;(Credits)</p>
+            <p style="margin-bottom: 4px;">SGPA = &Sigma;(CGPA) / Semesters Count</p>
+            <p>Percentage = SGPA &times; 10</p>
           </div>
         </div>
       </div>
@@ -265,7 +265,7 @@
 
   <footer class="app-footer">
     <div class="footer-container">
-      <p>&copy; 2026 MEC CGPA Calculator. Local and private database.</p>
+      <p>&copy; 2026 MEC SGPA Calculator. Local and private database.</p>
     </div>
   </footer>
 
