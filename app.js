@@ -1,4 +1,4 @@
-// Grade points lookup map matching MEC specifications
+// Grade points lookup map matching specifications
 const GRADE_POINTS = {
   'O': 10,
   'A+': 9,
@@ -130,7 +130,7 @@ function migrateState(savedState) {
 // Initialize the calculator
 function init() {
   try {
-    const saved = localStorage.getItem('mec_cgpa_state');
+    const saved = localStorage.getItem('cgpa_state') || localStorage.getItem('mec_cgpa_state');
     if (saved) {
       const parsed = JSON.parse(saved);
       state = migrateState(parsed);
@@ -162,7 +162,7 @@ function createEmptyCourse(index) {
 // Save state to local storage
 function saveState() {
   try {
-    localStorage.setItem('mec_cgpa_state', JSON.stringify(state));
+    localStorage.setItem('cgpa_state', JSON.stringify(state));
   } catch (e) {
     console.error("Failed to write to local storage", e);
   }
@@ -195,7 +195,37 @@ function hideConfirmModal() {
 function setupEventListeners() {
   document.getElementById('calculate-btn').addEventListener('click', calculateCGPA);
   document.getElementById('reset-data-btn').addEventListener('click', resetAllData);
-  document.getElementById('export-pdf-btn').addEventListener('click', () => window.print());
+  document.getElementById('export-pdf-btn').addEventListener('click', downloadPDFDirectly);
+
+  const calcPdfBtn = document.getElementById('calc-download-pdf-btn');
+  if (calcPdfBtn) {
+    calcPdfBtn.addEventListener('click', downloadPDFDirectly);
+  }
+
+  const headerPdfBtn = document.getElementById('header-download-pdf-btn');
+  if (headerPdfBtn) {
+    headerPdfBtn.addEventListener('click', downloadPDFDirectly);
+  }
+
+  const customizePdfBtn = document.getElementById('customize-pdf-btn');
+  if (customizePdfBtn) {
+    customizePdfBtn.addEventListener('click', openPdfModal);
+  }
+
+  const pdfCancelBtn = document.getElementById('pdf-cancel-btn');
+  if (pdfCancelBtn) {
+    pdfCancelBtn.addEventListener('click', closePdfModal);
+  }
+
+  const pdfPrintBtn = document.getElementById('pdf-print-btn');
+  if (pdfPrintBtn) {
+    pdfPrintBtn.addEventListener('click', () => generatePDFReport(false));
+  }
+
+  const pdfGenBtn = document.getElementById('pdf-generate-btn');
+  if (pdfGenBtn) {
+    pdfGenBtn.addEventListener('click', () => generatePDFReport(true));
+  }
 
   const addSemBtn = document.getElementById('add-semester-btn');
   if (addSemBtn) {
@@ -1219,5 +1249,547 @@ function resetAllData() {
   );
 }
 
+// PDF Export Modal & Report Generator
+function downloadPDFDirectly() {
+  generatePDFReport(true);
+}
+
+function openPdfModal() {
+  const dateInput = document.getElementById('pdf-report-date');
+  if (dateInput && !dateInput.value) {
+    const today = new Date().toISOString().split('T')[0];
+    dateInput.value = today;
+  }
+
+  const pdfModal = document.getElementById('pdf-modal');
+  if (pdfModal) {
+    pdfModal.classList.remove('hidden');
+  }
+}
+
+function closePdfModal() {
+  const pdfModal = document.getElementById('pdf-modal');
+  if (pdfModal) {
+    pdfModal.classList.add('hidden');
+  }
+}
+
+function buildPdfTemplate(details) {
+  const container = document.getElementById('pdf-report-template');
+  if (!container) return;
+
+  container.replaceChildren();
+
+  // 1. Header Banner
+  const headerBanner = document.createElement('div');
+  headerBanner.className = 'pdf-header-banner';
+
+  const headerTitle = document.createElement('div');
+  headerTitle.className = 'pdf-header-title';
+
+  const h2 = document.createElement('h2');
+  h2.textContent = 'ACADEMIC TRANSCRIPT';
+  headerTitle.appendChild(h2);
+
+  const subP = document.createElement('p');
+  subP.textContent = 'Cumulative & Semester Grade Point Average Official Report';
+  headerTitle.appendChild(subP);
+
+  headerBanner.appendChild(headerTitle);
+
+  const headerBadge = document.createElement('div');
+  headerBadge.className = 'pdf-header-badge';
+
+  const tagSpan = document.createElement('span');
+  tagSpan.className = 'pdf-badge-tag';
+  tagSpan.textContent = 'Official Grade Sheet';
+  headerBadge.appendChild(tagSpan);
+
+  headerBanner.appendChild(headerBadge);
+  container.appendChild(headerBanner);
+
+  // 2. Student Info Grid
+  const studentGrid = document.createElement('div');
+  studentGrid.className = 'pdf-student-grid';
+
+  const infoFields = [
+    { label: 'Student Name', value: details.name || 'Student / General' },
+    { label: 'Register / Roll No', value: details.regNo || 'N/A' },
+    { label: 'Department / Branch', value: details.department || 'N/A' },
+    { label: 'Report Date', value: details.date || new Date().toLocaleDateString() }
+  ];
+
+  infoFields.forEach(field => {
+    const item = document.createElement('div');
+    item.className = 'pdf-info-item';
+
+    const lbl = document.createElement('span');
+    lbl.className = 'pdf-info-label';
+    lbl.textContent = field.label;
+
+    const val = document.createElement('span');
+    val.className = 'pdf-info-val';
+    val.textContent = field.value;
+
+    item.appendChild(lbl);
+    item.appendChild(val);
+    studentGrid.appendChild(item);
+  });
+
+  container.appendChild(studentGrid);
+
+  // 1. Gather all per-semester SGPAs and overall stats
+  const semesterSummaries = [];
+  let totalQualityPoints = 0;
+  let totalCredits = 0;
+  let totalSgpaSum = 0;
+  let totalSgpaCount = 0;
+
+  const romanMap = ['I', 'II', 'III', 'IV', 'V', 'VI', 'VII', 'VIII'];
+
+  // Add Quick Input previous semesters if available
+  if (state.previousSems && Array.isArray(state.previousSems)) {
+    state.previousSems.forEach((val, idx) => {
+      const parsedVal = parseFloat(val);
+      if (!isNaN(parsedVal) && parsedVal >= 0 && parsedVal <= 10) {
+        const romanName = idx < 8 ? romanMap[idx] : (idx + 1).toString();
+        semesterSummaries.push({
+          name: `Semester ${romanName}`,
+          sgpa: parsedVal,
+          credits: '--',
+          type: 'Quick Input'
+        });
+        totalSgpaSum += parsedVal;
+        totalSgpaCount++;
+      }
+    });
+  }
+
+  // Active card semesters validation & calculations
+  const activeSemesters = state.semesters.filter(semester => {
+    return semester.courses.some(course => course.grade && course.grade !== '');
+  });
+
+  state.semesters.forEach(semester => {
+    const semGpaInfo = calculateSemesterGPA(semester);
+    if (semGpaInfo.hasGrades) {
+      semesterSummaries.push({
+        name: semester.name,
+        sgpa: semGpaInfo.gpa,
+        credits: semGpaInfo.credits,
+        type: 'Course Grade Entry'
+      });
+      totalSgpaSum += semGpaInfo.gpa;
+      totalSgpaCount++;
+    }
+  });
+
+  activeSemesters.forEach(semester => {
+    semester.courses.forEach(course => {
+      if (course.grade !== '' && course.credits !== '') {
+        const gp = GRADE_POINTS[course.grade] || 0;
+        const cred = parseFloat(course.credits) || 0;
+        totalQualityPoints += gp * cred;
+        totalCredits += cred;
+      }
+    });
+  });
+
+  const cardCgpa = totalCredits > 0 ? (totalQualityPoints / totalCredits) : 0;
+  const overallSgpa = totalSgpaCount > 0 ? (totalSgpaSum / totalSgpaCount) : cardCgpa;
+  const displayCgpa = overallSgpa > 0 ? overallSgpa : cardCgpa;
+  const percentage = displayCgpa > 0 ? (displayCgpa * 10).toFixed(2) + '%' : '0.00%';
+
+  let classification = "-";
+  if (displayCgpa > 0) {
+    if (displayCgpa >= 9.0) classification = "Outstanding (O)";
+    else if (displayCgpa >= 8.0) classification = "First Class with Distinction";
+    else if (displayCgpa >= 6.5) classification = "First Class";
+    else if (displayCgpa >= 5.0) classification = "Second Class";
+    else classification = "Fail / Re-appear";
+  }
+
+  // 3. TOP SECTION: Per Semester SGPA Summary Table
+  if (semesterSummaries.length > 0) {
+    const perSemSec = document.createElement('div');
+    perSemSec.className = 'pdf-sem-section';
+    perSemSec.style.marginBottom = '12px';
+
+    const perSemHeader = document.createElement('div');
+    perSemHeader.className = 'pdf-sem-header';
+    perSemHeader.style.borderBottomColor = '#10b981';
+
+    const perSemTitle = document.createElement('h3');
+    perSemTitle.className = 'pdf-sem-title';
+    perSemTitle.textContent = 'Per-Semester SGPA Breakdown';
+    perSemHeader.appendChild(perSemTitle);
+
+    const semCountBadge = document.createElement('span');
+    semCountBadge.className = 'pdf-sem-gpa';
+    semCountBadge.textContent = `${semesterSummaries.length} Semesters Recorded`;
+    perSemHeader.appendChild(semCountBadge);
+
+    perSemSec.appendChild(perSemHeader);
+
+    const table = document.createElement('table');
+    table.className = 'pdf-table';
+
+    const thead = document.createElement('thead');
+    const trHead = document.createElement('tr');
+    ['Semester', 'Input Type', 'Total Credits', 'SGPA', 'Percentage (%)'].forEach((txt, i) => {
+      const th = document.createElement('th');
+      th.textContent = txt;
+      if (i >= 3) th.style.textAlign = 'right';
+      trHead.appendChild(th);
+    });
+    thead.appendChild(trHead);
+    table.appendChild(thead);
+
+    const tbody = document.createElement('tbody');
+    semesterSummaries.forEach(item => {
+      const tr = document.createElement('tr');
+
+      const tdSem = document.createElement('td');
+      tdSem.textContent = item.name;
+      tdSem.style.fontWeight = '600';
+      tr.appendChild(tdSem);
+
+      const tdType = document.createElement('td');
+      tdType.textContent = item.type;
+      tdType.style.color = '#6b7280';
+      tr.appendChild(tdType);
+
+      const tdCred = document.createElement('td');
+      tdCred.textContent = item.credits !== '--' ? `${item.credits} Credits` : '--';
+      tr.appendChild(tdCred);
+
+      const tdSgpa = document.createElement('td');
+      tdSgpa.textContent = item.sgpa.toFixed(2);
+      tdSgpa.style.fontWeight = '700';
+      tdSgpa.style.color = '#047857';
+      tdSgpa.style.textAlign = 'right';
+      tr.appendChild(tdSgpa);
+
+      const tdPct = document.createElement('td');
+      const pctVal = (item.sgpa * 10).toFixed(2) + '%';
+      tdPct.textContent = pctVal;
+      tdPct.style.fontWeight = '700';
+      tdPct.style.color = '#0d9488';
+      tdPct.style.textAlign = 'right';
+      tr.appendChild(tdPct);
+
+      tbody.appendChild(tr);
+    });
+
+    table.appendChild(tbody);
+    perSemSec.appendChild(table);
+    container.appendChild(perSemSec);
+  }
+
+  // 4. TOP SECTION: Overall CGPA Summary Performance Box (directly below Per-Semester SGPAs)
+  const summaryBox = document.createElement('div');
+  summaryBox.className = 'pdf-summary-box';
+
+  const summaryMain = document.createElement('div');
+  summaryMain.className = 'pdf-summary-main';
+
+  const cgpaScore = document.createElement('div');
+  cgpaScore.className = 'pdf-cgpa-score';
+  cgpaScore.textContent = displayCgpa > 0 ? displayCgpa.toFixed(2) : '0.00';
+  summaryMain.appendChild(cgpaScore);
+
+  const summaryDetails = document.createElement('div');
+  summaryDetails.className = 'pdf-summary-details';
+
+  const sumLabel = document.createElement('span');
+  sumLabel.className = 'pdf-summary-label';
+  sumLabel.textContent = 'Overall CGPA';
+  summaryDetails.appendChild(sumLabel);
+
+  const sumClass = document.createElement('span');
+  sumClass.className = 'pdf-summary-class';
+  sumClass.textContent = classification;
+  summaryDetails.appendChild(sumClass);
+
+  summaryMain.appendChild(summaryDetails);
+  summaryBox.appendChild(summaryMain);
+
+  const summaryStats = document.createElement('div');
+  summaryStats.className = 'pdf-summary-stats';
+
+  const stat1 = document.createElement('div');
+  stat1.className = 'pdf-stat-col';
+  const stat1Val = document.createElement('span');
+  stat1Val.className = 'pdf-stat-val';
+  stat1Val.textContent = totalCredits > 0 ? totalCredits.toString() : '--';
+  const stat1Lbl = document.createElement('span');
+  stat1Lbl.className = 'pdf-summary-label';
+  stat1Lbl.textContent = 'Total Credits';
+  stat1.appendChild(stat1Val);
+  stat1.appendChild(stat1Lbl);
+  summaryStats.appendChild(stat1);
+
+  const stat2 = document.createElement('div');
+  stat2.className = 'pdf-stat-col';
+  const stat2Val = document.createElement('span');
+  stat2Val.className = 'pdf-stat-val';
+  stat2Val.textContent = percentage;
+  const stat2Lbl = document.createElement('span');
+  stat2Lbl.className = 'pdf-summary-label';
+  stat2Lbl.textContent = 'Equivalent %';
+  stat2.appendChild(stat2Val);
+  stat2.appendChild(stat2Lbl);
+  summaryStats.appendChild(stat2);
+
+  summaryBox.appendChild(summaryStats);
+  container.appendChild(summaryBox);
+
+  // Render ALL configured semesters in the student's record
+  const semestersToRender = state.semesters;
+
+  // 4. Render Semester Course Tables
+  semestersToRender.forEach(semester => {
+    const semGpaInfo = calculateSemesterGPA(semester);
+
+    const semSec = document.createElement('div');
+    semSec.className = 'pdf-sem-section';
+
+    const semHeader = document.createElement('div');
+    semHeader.className = 'pdf-sem-header';
+
+    const semTitle = document.createElement('h3');
+    semTitle.className = 'pdf-sem-title';
+    semTitle.textContent = semester.name;
+    semHeader.appendChild(semTitle);
+
+    const semGpaBadge = document.createElement('span');
+    semGpaBadge.className = 'pdf-sem-gpa';
+    const semPctStr = semGpaInfo.hasGrades ? ` (${(semGpaInfo.gpa * 10).toFixed(2)}%)` : '';
+    semGpaBadge.textContent = semGpaInfo.hasGrades ? `SGPA: ${semGpaInfo.gpa.toFixed(2)}${semPctStr} | Credits: ${semGpaInfo.credits}` : 'SGPA: --';
+    semHeader.appendChild(semGpaBadge);
+
+    semSec.appendChild(semHeader);
+
+    const table = document.createElement('table');
+    table.className = 'pdf-table';
+
+    const thead = document.createElement('thead');
+    const trHead = document.createElement('tr');
+
+    const ths = ['#', 'Subject Name', 'Grade', 'Grade Point', 'Credits', 'Quality Points'];
+    const widths = ['6%', '44%', '12%', '12%', '12%', '14%'];
+
+    ths.forEach((txt, idx) => {
+      const th = document.createElement('th');
+      th.textContent = txt;
+      th.style.width = widths[idx];
+      trHead.appendChild(th);
+    });
+    thead.appendChild(trHead);
+    table.appendChild(thead);
+
+    const tbody = document.createElement('tbody');
+    let rowIdx = 1;
+    semester.courses.forEach(course => {
+      const tr = document.createElement('tr');
+
+      const hasGrade = course.grade !== '';
+      const gp = hasGrade ? (GRADE_POINTS[course.grade] || 0) : 0;
+      const cred = course.credits !== '' ? parseFloat(course.credits) : 0;
+      const qp = hasGrade ? (gp * cred).toFixed(1) : '--';
+
+      const tdIdx = document.createElement('td');
+      tdIdx.textContent = (rowIdx++).toString();
+      tr.appendChild(tdIdx);
+
+      const tdName = document.createElement('td');
+      tdName.textContent = course.name || `Subject ${rowIdx}`;
+      tr.appendChild(tdName);
+
+      const tdGrade = document.createElement('td');
+      tdGrade.textContent = hasGrade ? course.grade : '--';
+      tdGrade.style.fontWeight = '700';
+      tr.appendChild(tdGrade);
+
+      const tdGp = document.createElement('td');
+      tdGp.textContent = hasGrade ? gp.toFixed(1) : '--';
+      tr.appendChild(tdGp);
+
+      const tdCred = document.createElement('td');
+      tdCred.textContent = cred > 0 ? cred.toString() : '--';
+      tr.appendChild(tdCred);
+
+      const tdQp = document.createElement('td');
+      tdQp.textContent = qp;
+      tdQp.style.fontWeight = '600';
+      tr.appendChild(tdQp);
+
+      tbody.appendChild(tr);
+    });
+
+    table.appendChild(tbody);
+    semSec.appendChild(table);
+    container.appendChild(semSec);
+  });
+
+  // Render previous semesters quick input summary if any
+  if (state.previousSems && Array.isArray(state.previousSems)) {
+    const validPrev = state.previousSems.map((val, idx) => ({ val: parseFloat(val), idx }))
+      .filter(item => !isNaN(item.val));
+
+    if (validPrev.length > 0) {
+      const prevSec = document.createElement('div');
+      prevSec.className = 'pdf-sem-section';
+
+      const prevHeader = document.createElement('div');
+      prevHeader.className = 'pdf-sem-header';
+
+      const prevTitle = document.createElement('h3');
+      prevTitle.className = 'pdf-sem-title';
+      prevTitle.textContent = 'Previous Semester CGPA Records';
+      prevHeader.appendChild(prevTitle);
+
+      prevSec.appendChild(prevHeader);
+
+      const table = document.createElement('table');
+      table.className = 'pdf-table';
+
+      const thead = document.createElement('thead');
+      const trHead = document.createElement('tr');
+      ['Semester', 'CGPA'].forEach(txt => {
+        const th = document.createElement('th');
+        th.textContent = txt;
+        trHead.appendChild(th);
+      });
+      thead.appendChild(trHead);
+      table.appendChild(thead);
+
+      const tbody = document.createElement('tbody');
+      const romanMap = ['I', 'II', 'III', 'IV', 'V', 'VI', 'VII', 'VIII'];
+
+      validPrev.forEach(item => {
+        const tr = document.createElement('tr');
+        const tdSem = document.createElement('td');
+        tdSem.textContent = `Semester ${romanMap[item.idx] || (item.idx + 1)}`;
+
+        const tdVal = document.createElement('td');
+        tdVal.textContent = item.val.toFixed(2);
+        tdVal.style.fontWeight = '700';
+
+        tr.appendChild(tdSem);
+        tr.appendChild(tdVal);
+        tbody.appendChild(tr);
+      });
+
+      table.appendChild(tbody);
+      prevSec.appendChild(table);
+      container.appendChild(prevSec);
+    }
+  }
+
+  // 5. Footer Note
+  const footerNote = document.createElement('div');
+  footerNote.className = 'pdf-footer-note';
+
+  const leftP = document.createElement('span');
+  leftP.textContent = 'SGPA Calculator • Computer Generated Official Record';
+
+  const rightP = document.createElement('span');
+  rightP.textContent = `Generated on ${new Date().toLocaleString()}`;
+
+  footerNote.appendChild(leftP);
+  footerNote.appendChild(rightP);
+  container.appendChild(footerNote);
+}
+
+function generatePDFReport(downloadAsFile) {
+  const name = document.getElementById('pdf-student-name') ? document.getElementById('pdf-student-name').value.trim() : '';
+  const regNo = document.getElementById('pdf-reg-no') ? document.getElementById('pdf-reg-no').value.trim() : '';
+  const department = document.getElementById('pdf-department') ? document.getElementById('pdf-department').value : '';
+  const rawDate = document.getElementById('pdf-report-date') ? document.getElementById('pdf-report-date').value : '';
+
+  let dateFormatted = new Date().toLocaleDateString();
+  if (rawDate) {
+    const d = new Date(rawDate);
+    if (!isNaN(d.getTime())) {
+      dateFormatted = d.toLocaleDateString('en-US', { year: 'numeric', month: 'short', day: 'numeric' });
+    }
+  }
+
+  buildPdfTemplate({
+    name: name,
+    regNo: regNo,
+    department: department,
+    date: dateFormatted
+  });
+
+  if (downloadAsFile) {
+    const container = document.getElementById('pdf-report-template');
+    const wrapper = document.getElementById('pdf-wrapper');
+    const safeRegNo = regNo ? regNo.replace(/[^a-zA-Z0-9_-]/g, '') : 'SGPA';
+    const filename = `Academic_Report_${safeRegNo}.pdf`;
+
+    // Bring wrapper to foreground for capture
+    if (wrapper) {
+      wrapper.style.position = 'absolute';
+      wrapper.style.top = '0';
+      wrapper.style.left = '0';
+      wrapper.style.zIndex = '999999';
+      wrapper.style.opacity = '1';
+      wrapper.style.background = '#ffffff';
+    }
+
+    const opt = {
+      margin: [6, 6, 6, 6],
+      filename: filename,
+      image: { type: 'jpeg', quality: 0.98 },
+      html2canvas: {
+        scale: 2,
+        useCORS: true,
+        logging: false,
+        backgroundColor: '#ffffff',
+        scrollX: 0,
+        scrollY: 0,
+        width: 790
+      },
+      jsPDF: { unit: 'mm', format: 'a4', orientation: 'portrait' },
+      pagebreak: { mode: ['avoid-all', 'css', 'legacy'] }
+    };
+
+    const cleanup = () => {
+      if (wrapper) {
+        wrapper.style.zIndex = '-9999';
+        wrapper.style.opacity = '0.01';
+      }
+      closePdfModal();
+    };
+
+    setTimeout(() => {
+      if (typeof html2pdf !== 'undefined') {
+        html2pdf().set(opt).from(container).save().then(() => {
+          cleanup();
+        }).catch(err => {
+          console.error("HTML2PDF download error, falling back to print dialog", err);
+          cleanup();
+          triggerPrintReport();
+        });
+      } else {
+        cleanup();
+        triggerPrintReport();
+      }
+    }, 150);
+  } else {
+    triggerPrintReport();
+  }
+}
+
+function triggerPrintReport() {
+  document.body.classList.add('printing-pdf-report');
+  window.print();
+  document.body.classList.remove('printing-pdf-report');
+  closePdfModal();
+}
+
 // Run setup on DOM loaded
 window.addEventListener('DOMContentLoaded', init);
+
